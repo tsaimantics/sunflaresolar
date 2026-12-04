@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+__MACOSX/
+._*
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Vercel CLI link metadata
+.vercel
+
+# Dependencies and build output, if a toolchain is added later
+node_modules/
+dist/
+build/
