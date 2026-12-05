@@ -26,6 +26,7 @@
   let active = -1;
   let performanceTween;
   function selectStop(index) {
+    if(!performance) return;
     if (active === index) return;
     const previous=active;
     active=index;
@@ -48,7 +49,7 @@
   }
   function render(now) {
     frame=0;
-    if(paused) return;
+    if(paused || !performance || !hero || !thin || !day) return;
     const hp=clamp(-hero.getBoundingClientRect().top/window.innerHeight);
     hero.style.setProperty('--parallax',(hp*100)+'px');
     const tp=mobile.matches ? clamp((window.innerHeight-thin.getBoundingClientRect().top)/(window.innerHeight+thin.offsetHeight)) : progress(thin);
@@ -75,6 +76,7 @@
   }
   function requestFrame(){if(!frame)frame=requestAnimationFrame(render);}
   function applyMotion(){
+    if(!performance){root.classList.add('js');return;}
     paused=saved||reduce.matches;
     root.classList.toggle('motion-off',paused);
     motionButton.setAttribute('aria-pressed',String(paused));
@@ -143,3 +145,105 @@ slides.forEach(function(im){var iw=im.naturalWidth||1920,ih=im.naturalHeight||10
 var s=Math.max(W/iw,H/ih,tx*W/(fx*iw),(1-tx)*W/((1-fx)*iw),ty*H/(fy*ih),(1-ty)*H/((1-fy)*ih));
 var w=iw*s,h=ih*s;im.style.width=w+'px';im.style.height=h+'px';im.style.left=(tx*W-fx*w)+'px';im.style.top=(ty*H-fy*h)+'px'})}
 slides.forEach(function(im){if(!im.complete)im.addEventListener('load',lay)});addEventListener('resize',lay);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);lay()})();
+
+(function(){
+  var keys=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+  var stored={};
+  try{stored=JSON.parse(sessionStorage.getItem('sunflare-utm')||'{}')||{}}catch(e){stored={}}
+  var params=new URLSearchParams(location.search);
+  keys.forEach(function(k){var v=params.get(k); if(v) stored[k]=v;});
+  try{sessionStorage.setItem('sunflare-utm', JSON.stringify(stored))}catch(e){}
+
+  document.querySelectorAll('.accordion button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var panel=document.getElementById(btn.getAttribute('aria-controls'));
+      var open=btn.getAttribute('aria-expanded')==='true';
+      btn.setAttribute('aria-expanded', String(!open));
+      if(panel) panel.hidden=open;
+    });
+  });
+
+  var form=document.getElementById('contact-form');
+  if(!form) return;
+  var category=form.querySelector('[name=category]');
+  var industry=form.querySelector('[name=industry]');
+  var map={
+    'Consumer and Commercial Products Manufacturer':['Automotive','Aviation','Boating/Marine','Consumer Goods','Lighting','Modular Housing/Tiny House','RV/Recreational/Camping','Trucking & Logistics'],
+    'Solar and Energy':['Developers','Distributors','GCs, Solar EPCs, Architects & Installers','Utilities'],
+    'DIY Projects':['Homeowner/Residential','Recreational','School Project','Transportation','Other'],
+    'Commercial and Industrial End Users':['Commercial Property & Land Owners','Commercial Property Managers'],
+    'Media and Marketing':['Media and Marketing']
+  };
+  function fillIndustry(){
+    var list=map[category.value]||[];
+    industry.innerHTML='<option value="">Select</option>'+list.map(function(name){return '<option>'+name.replace(/&/g,'&amp;')+'</option>'}).join('');
+    industry.disabled=!list.length;
+    if(list.length===1) industry.value=list[0];
+  }
+  category.addEventListener('change', fillIndustry);
+
+  var status=form.querySelector('.form-status');
+  var submit=form.querySelector('[type=submit]');
+  form.addEventListener('submit', function(event){
+    event.preventDefault();
+    var trap=form.querySelector('[name=company_website]');
+    if(trap && trap.value){
+      status.textContent='Thanks. Your message is on its way.';
+      status.className='form-status ok';
+      form.reset();
+      fillIndustry();
+      return;
+    }
+    if(!form.reportValidity()) return;
+    var data=new FormData(form);
+    var payload={
+      site:'sunflare',
+      form:'contact',
+      name:(String(data.get('first_name')||'').trim()+' '+String(data.get('last_name')||'').trim()).trim(),
+      email:String(data.get('email')||'').trim(),
+      company:String(data.get('company')||'').trim()||null,
+      page_url:location.href,
+      referrer:document.referrer||null,
+      utm_source:stored.utm_source||null,
+      utm_medium:stored.utm_medium||null,
+      utm_campaign:stored.utm_campaign||null,
+      utm_term:stored.utm_term||null,
+      utm_content:stored.utm_content||null,
+      extra:{
+        title:String(data.get('title')||'').trim()||null,
+        category:data.get('category'),
+        industry:data.get('industry'),
+        space:String(data.get('space')||'').trim(),
+        energy:String(data.get('energy')||'').trim(),
+        connection:String(data.get('connection')||'').trim(),
+        location:String(data.get('location')||'').trim()
+      }
+    };
+    submit.disabled=true;
+    var label=submit.textContent;
+    submit.textContent='Sending…';
+    status.textContent='';
+    status.className='form-status';
+    fetch('https://veauqlvlvorermwxmlop.supabase.co/rest/v1/submissions',{
+      method:'POST',
+      headers:{
+        apikey:'sb_publishable_UYK-V0VWLvr08zTpyTK0uQ_D_yrOQso',
+        'Content-Type':'application/json',
+        Prefer:'return=minimal'
+      },
+      body:JSON.stringify(payload)
+    }).then(function(res){
+      if(!res.ok) throw new Error(String(res.status));
+      form.reset();
+      fillIndustry();
+      status.textContent='Thanks. Your message is on its way.';
+      status.className='form-status ok';
+    }).catch(function(){
+      status.textContent='Something went wrong. Call 888.577.9935 or try again.';
+      status.className='form-status err';
+    }).then(function(){
+      submit.disabled=false;
+      submit.textContent=label;
+    });
+  });
+})();
