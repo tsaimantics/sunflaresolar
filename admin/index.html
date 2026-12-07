@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Sunflare</title>
+<script>
+  // Placeholder. Change this when the leads dashboard has its final URL.
+  const ADMIN_DASHBOARD_URL = "https://sunflare-leads-dashboard.vercel.app";
+  document.write('<meta http-equiv="refresh" content="0; url=' + ADMIN_DASHBOARD_URL + '">');
+</script>
+</head>
+<body>
+<p>Opening the admin dashboard. <a id="admin-fallback" href="">Continue</a></p>
+<script>
+  document.getElementById("admin-fallback").href = ADMIN_DASHBOARD_URL;
+  location.replace(ADMIN_DASHBOARD_URL);
+</script>
+</body>
+</html>
