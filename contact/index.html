@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Electrolize&amp;family=Roboto:ital,wght@0,200;0,300;0,500;1,500&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css"><script src="/main.js" defer></script>
+<link rel="stylesheet" href="/styles.css"><script src="/lead-intake.js" defer></script><script src="/main.js" defer></script>
 </head><body>
 <a class="skip-link" href="#main">Skip to content</a><span class="concept mono">Concept</span>
 <header class="site-header"><a class="brand" href="/" aria-label="Sunflare home"><img src="/img/sunflare-logo-white.png" width="2200" height="703" alt="Sunflare" loading="eager"></a>
@@ -45,7 +45,8 @@
 <label>How much energy do you need to generate?<input name="energy" required></label>
 <label>Will it be connected to the grid or a battery?<input name="connection" required></label>
 <label>Where geographically is the application or project?<input name="location" required placeholder="Enter a state or country"></label>
-<div class="form-actions"><button class="button amber" type="submit">Send <span>→</span></button><p class="form-status" role="status" aria-live="polite"></p></div>
+<label class="consent-check"><input type="checkbox" name="marketing_consent" value="yes"><span>Email me news and offers from Sunflare. Unsubscribe any time.</span></label>
+<div class="form-actions"><button class="button amber" type="submit">Send <span>→</span></button><p class="form-status" data-lead-status role="status" aria-live="polite"></p></div>
 </form>
 </div></section>
 </main>
