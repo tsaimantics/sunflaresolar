@@ -189,7 +189,7 @@ slides.forEach(function(im){if(!im.complete)im.addEventListener('load',lay)});ad
     form:'contact',
     success:'Thanks. Your message is on its way.',
     successSubscribed:'Thanks. Your message is on its way, and you are on the Sunflare email list.',
-    failure:'Call 888.577.9935 or try again.',
+    failure:'Or call 888.577.9935.',
     onSuccess:fillIndustry,
     collect:function(data){
       return {

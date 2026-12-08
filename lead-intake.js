@@ -88,7 +88,9 @@
       referrer: document.referrer || null
     }, tracking, lead);
     var klaviyo = payload.marketing_consent ? subscribe(payload) : Promise.resolve(null);
+    var klaviyoStatus = null;
     return klaviyo.then(function (status) {
+      klaviyoStatus = status;
       if (status) payload.klaviyo_status = status;
       if (payload.marketing_consent) payload.consent_text = CONSENT_TEXT;
       return timeout(fetch(endpoint(), {
@@ -99,6 +101,7 @@
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok || !data.ok) throw new Error(data.message || 'Something went wrong.');
+        data.klaviyo = klaviyoStatus;
         return data;
       });
     });
@@ -137,13 +140,14 @@
       var label = button ? button.innerHTML : '';
       if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
       show(options.sending || 'Sending…', 'sending');
-      send(lead).then(function () {
+      send(lead).then(function (result) {
         form.reset();
-        show(lead.marketing_consent && options.successSubscribed ? options.successSubscribed : options.success, 'ok');
+        show(result.klaviyo === 'subscribed' && options.successSubscribed ? options.successSubscribed : options.success, 'ok');
         if (options.onSuccess) options.onSuccess();
       }).catch(function (error) {
-        var message = error && error.message && error.message !== 'timeout' && !/fetch|network/i.test(error.message) ? error.message + ' ' : '';
-        show(message + (options.failure || 'Please try again.'), 'error');
+        var failure = options.failure || 'Please try again.';
+        var message = error && error.message && error.message !== 'timeout' && !/fetch|network|load failed/i.test(error.message) ? error.message : '';
+        show(message && message.indexOf(failure) < 0 ? message + ' ' + failure : message || failure, 'error');
         if (options.onFailure) options.onFailure(lead);
       }).then(function () {
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); button.innerHTML = label; }
